@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогресс-бар асинхронной задачи</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 25px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 30px;
+            background-color: #4caf50;
+            border-radius: 25px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        button {
+            background-color: #008cba;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #005f7a;
+        }
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Асинхронная задача</h2>
+    <div class="progress-container">
+        <div id="progress-bar">0%</div>
+    </div>
+    <button id="startBtn">Запустить задачу</button>
+    <div id="message"></div>
+</div>
+
+<script>
+    const progressBar = document.getElementById('progress-bar');
+    const startBtn = document.getElementById('startBtn');
+    const messageDiv = document.getElementById('message');
+
+    // Функция асинхронной задачи с прогрессом
+    async function runAsyncTask() {
+        // Сброс состояния
+        progressBar.style.width = '0%';
+        progressBar.textContent = '0%';
+        messageDiv.textContent = '';
+        messageDiv.style.color = 'black';
+
+        const duration = 5000; // 5 секунд
+        const steps = 5; // 5 шагов (каждую секунду)
+        const stepDuration = duration / steps; // 1000 мс
+
+        for (let i = 1; i <= steps; i++) {
+            // Ожидание 1 секунду
+            await new Promise(resolve => setTimeout(resolve, stepDuration));
+
+            // Обновление прогресс-бара
+            const percent = i * 20; // 20%, 40%, 60%, 80%, 100%
+            progressBar.style.width = `${percent}%`;
+            progressBar.textContent = `${percent}%`;
+
+            console.log(`Прогресс: ${percent}%`);
+        }
+
+        // Задача завершена
+        messageDiv.textContent = '✅ Готово!';
+        messageDiv.style.color = 'green';
+    }
+
+    startBtn.addEventListener('click', () => {
+        startBtn.disabled = true;
+        runAsyncTask().finally(() => {
+            startBtn.disabled = false;
+        });
+    });
+</script>
+</body>
+</html>
